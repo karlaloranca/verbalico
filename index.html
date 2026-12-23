@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERBÁLICO — El desafío de los modos y tiempos verbales</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tone.js & @tonejs/midi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="https://unpkg.com/@tonejs/midi@2.0.28/build/Midi.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-canvas: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at 15% 15%, #e0e7ff 0%, #f8fafc 48%, #ecfeff 100%);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-subtle: #cbd5e1;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #0ea5e9;
+      --accent-soft: #e0f2fe;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow-soft: 0 14px 34px -10px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(79, 70, 229, 0.08);
+      --active-glow: 0 0 0 3px #ffffff, 0 0 0 6px #4f46e5, 0 16px 30px -6px rgba(79, 70, 229, 0.35);
+    }
+
+    body[data-theme="dark"] {
+      --bg-canvas: #0b1120;
+      --bg-gradient: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0b1120 52%, #0f172a 100%);
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: #334155;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, 0.14);
+      --success: #22c55e;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --shadow-soft: 0 16px 38px -10px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(99, 102, 241, 0.2);
+      --active-glow: 0 0 0 3px #111827, 0 0 0 6px #22d3ee, 0 16px 32px -6px rgba(34, 211, 238, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      transition: background 0.35s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .card-surface {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .card-alt {
+      background-color: var(--surface-alt);
+      border: 1.5px solid var(--border-subtle);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #ffffff;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.45);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #0284c7, var(--accent));
+      color: #0b1120;
+      font-weight: 800;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(14, 165, 233, 0.45);
+    }
+
+    .badge-accent {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    /* Fondo tipográfico verbal */
+    .verb-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .verb-float {
+      position: absolute;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      color: var(--primary);
+      opacity: 0.065;
+      user-select: none;
+      animation: driftVerb 15s ease-in-out infinite;
+    }
+
+    body[data-theme="dark"] .verb-float {
+      color: var(--accent);
+      opacity: 0.08;
+    }
+
+    @keyframes driftVerb {
+      0%, 100% {
+        transform: translateY(0px) rotate(var(--rot, 0deg));
+      }
+      50% {
+        transform: translateY(-16px) rotate(calc(var(--rot, 0deg) + 6deg));
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .screen-anim {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseActive {
+      0%, 100% {
+        box-shadow: var(--active-glow);
+      }
+      50% {
+        box-shadow: 0 0 0 3px var(--surface), 0 0 0 7px var(--accent), 0 18px 34px -6px rgba(14, 165, 233, 0.35);
+      }
+    }
+
+    .player-turn-active {
+      animation: pulseActive 2s ease-in-out infinite;
+      transform: translateY(-3px) scale(1.015);
+    }
+
+    .option-card {
+      background-color: var(--surface);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--surface-alt);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -8px rgba(79, 70, 229, 0.22);
+    }
+
+    .option-card.is-selected {
+      border-color: var(--primary);
+      transform: scale(0.99);
+    }
+
+    .option-card.is-correct {
+      border-color: #16a34a !important;
+      background-color: rgba(22, 163, 74, 0.16) !important;
+      color: var(--text-main) !important;
+    }
+
+    .option-card.is-wrong {
+      border-color: #dc2626 !important;
+      background-color: rgba(220, 38, 38, 0.16) !important;
+      color: var(--text-main) !important;
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake-gentle {
+      animation: shakeGentle 0.42s ease;
+    }
+
+    .swal2-popup {
+      background: var(--surface) !important;
+      color: var(--text-main) !important;
+      border: 1.5px solid var(--border-subtle) !important;
+      border-radius: 1.5rem !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+
+    .swal2-title {
+      color: var(--text-main) !important;
+      font-family: 'Outfit', sans-serif !important;
+    }
+
+    .swal2-html-container {
+      color: var(--text-muted) !important;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <!-- Composición gráfica tipográfica de fondo -->
+  <div id="verb-bg" class="verb-bg" aria-hidden="true"></div>
+
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- 1. PANTALLA INICIAL                                                 -->
+    <!-- ===================================================================== -->
+    <section id="screen-home" class="screen-anim flex-1 flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-5xl">
+        <!-- Barra superior de tema y audio -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold badge-accent">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i>
+            <span>35 Reactivos • Indicativo, Subjuntivo e Imperativo</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="ThemeManager.toggle()" class="card-surface px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
+              <i id="home-theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+              <span id="home-theme-label">Tema oscuro</span>
+            </button>
+            <button onclick="AudioEngine.toggleMute()" class="card-surface px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
+              <i id="home-audio-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+              <span id="home-audio-label">Música: Activa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero principal -->
+        <div class="card-surface rounded-3xl p-6 sm:p-10 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider card-alt">
+              <i data-lucide="sparkles" class="w-4 h-4" style="color: var(--primary);"></i>
+              <span>Desafío Gramatical Universitario y Bachillerato</span>
+            </div>
+
+            <h1 class="font-display text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-none">
+              VERBÁLICO
+            </h1>
+            <p class="font-display text-xl sm:text-2xl font-semibold" style="color: var(--text-muted);">
+              El desafío de los modos y tiempos verbales
+            </p>
+            <p class="text-sm sm:text-base leading-relaxed max-w-xl mx-auto lg:mx-0" style="color: var(--text-muted);">
+              Compite por turnos, domina la concordancia temporal y modal del español, gana bonificación por velocidad y consulta explicaciones precisas en cada reactivo.
+            </p>
+
+            <!-- Botones principales -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 pt-2">
+              <button onclick="GameApp.openSetup()" class="btn-primary px-7 py-4 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2.5 cursor-pointer shadow-lg">
+                <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                <span>INICIO DEL JUEGO</span>
+              </button>
+              <button onclick="GameApp.openSetup()" class="btn-accent px-6 py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                <span>CONFIGURACIÓN</span>
+              </button>
+              <button onclick="GameApp.showCreditsModal()" class="card-surface px-6 py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="award" class="w-5 h-5"></i>
+                <span>CRÉDITOS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ilustración / Composición gráfica SVG gramatical -->
+          <div class="lg:col-span-5 flex items-center justify-center">
+            <div class="card-alt rounded-3xl p-5 w-full max-w-sm relative overflow-hidden">
+              <svg viewBox="0 0 360 280" class="w-full h-auto" role="img" aria-label="Composición gráfica de modos y tiempos verbales">
+                <defs>
+                  <linearGradient id="gradVerb1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.95" />
+                  </linearGradient>
+                  <linearGradient id="gradVerb2" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.85" />
+                    <stop offset="100%" stop-color="#818cf8" stop-opacity="0.85" />
+                  </linearGradient>
+                </defs>
+                <circle cx="285" cy="60" r="46" fill="url(#gradVerb2)" opacity="0.22" />
+                <circle cx="72" cy="225" r="54" fill="url(#gradVerb1)" opacity="0.18" />
+
+                <!-- Tarjeta central Indicativo -->
+                <rect x="44" y="34" width="272" height="64" rx="18" fill="url(#gradVerb1)" />
+                <text x="66" y="61" fill="#e0f2fe" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">MODO INDICATIVO</text>
+                <text x="66" y="84" fill="#ffffff" font-family="Outfit, sans-serif" font-size="22" font-weight="800">anduvieron · había salido</text>
+
+                <!-- Tarjeta Subjuntivo -->
+                <rect x="26" y="114" width="268" height="64" rx="18" fill="var(--surface)" stroke="#4f46e5" stroke-width="2" />
+                <text x="48" y="140" fill="#6366f1" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">MODO SUBJUNTIVO</text>
+                <text x="48" y="164" fill="var(--text-main)" font-family="Outfit, sans-serif" font-size="21" font-weight="800">hubiera sido · llegues</text>
+
+                <!-- Tarjeta Imperativo -->
+                <rect x="66" y="194" width="268" height="64" rx="18" fill="var(--surface)" stroke="#0ea5e9" stroke-width="2" />
+                <text x="88" y="220" fill="#0284c7" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">MODO IMPERATIVO</text>
+                <text x="88" y="244" fill="var(--text-main)" font-family="Outfit, sans-serif" font-size="21" font-weight="800">ve · haz · no digas</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. CONFIGURACIÓN DEL JUEGO                                            -->
+    <!-- ===================================================================== -->
+    <section id="screen-setup" class="screen-anim hidden flex-1 px-4 py-8">
+      <div class="w-full max-w-5xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold">CONFIGURACIÓN DE LA PARTIDA</h2>
+            <p class="text-sm sm:text-base" style="color: var(--text-muted);">
+              Ajusta tema, música MIDI, participantes, modalidad, preguntas y puntuación objetivo.
+            </p>
+          </div>
+          <button onclick="GameApp.showScreen('home')" class="card-surface px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Volver al inicio</span>
+          </button>
+        </div>
+
+        <!-- A. Temas visuales -->
+        <div class="card-surface rounded-3xl p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <i data-lucide="sun-moon" class="w-5 h-5" style="color: var(--primary);"></i>
+            <h3 class="font-display text-xl font-bold">A. Tema visual</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button type="button" id="setup-theme-light" onclick="SetupUI.setTheme('light')" class="card-alt rounded-2xl p-4 text-left border-2 cursor-pointer flex items-center justify-between">
+              <div>
+                <div class="font-display font-bold text-lg">Tema claro</div>
+                <div class="text-xs" style="color: var(--text-muted);">Luminoso, contrastes suaves y acentos índigo/celeste.</div>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-slate-100 border-2 border-indigo-500"></span>
+            </button>
+            <button type="button" id="setup-theme-dark" onclick="SetupUI.setTheme('dark')" class="card-alt rounded-2xl p-4 text-left border-2 cursor-pointer flex items-center justify-between">
+              <div>
+                <div class="font-display font-bold text-lg">Tema oscuro</div>
+                <div class="text-xs" style="color: var(--text-muted);">Profundo, accesible y con acentos neón/cian.</div>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-slate-900 border-2 border-cyan-400"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- B. Música MIDI -->
+        <div class="card-surface rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="music-4" class="w-5 h-5" style="color: var(--primary);"></i>
+              <h3 class="font-display text-xl font-bold">B. Música MIDI original</h3>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer card-alt px-3.5 py-1.5 rounded-xl text-sm font-bold">
+              <input id="setup-music-enabled" type="checkbox" onchange="SetupUI.toggleMusic(this.checked)" class="w-4 h-4 cursor-pointer">
+              <span>Activar música</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div id="track-card-dinamica" class="card-alt rounded-2xl p-4 border-2 flex flex-col justify-between gap-3">
+              <button type="button" onclick="SetupUI.selectTrack('dinamica')" class="text-left cursor-pointer">
+                <div class="font-display font-bold text-base">1. Música dinámica y divertida</div>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">Motivo rítmico ágil para partidas fluidas.</p>
+              </button>
+              <button type="button" onclick="AudioEngine.previewTrack('dinamica')" class="card-surface py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+                <span>Escuchar muestra</span>
+              </button>
+            </div>
+
+            <div id="track-card-electronica" class="card-alt rounded-2xl p-4 border-2 flex flex-col justify-between gap-3">
+              <button type="button" onclick="SetupUI.selectTrack('electronica')" class="text-left cursor-pointer">
+                <div class="font-display font-bold text-base">2. Música electrónica y competitiva</div>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">Pulso sintético enérgico de torneo.</p>
+              </button>
+              <button type="button" onclick="AudioEngine.previewTrack('electronica')" class="card-surface py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+                <span>Escuchar muestra</span>
+              </button>
+            </div>
+
+            <div id="track-card-relajada" class="card-alt rounded-2xl p-4 border-2 flex flex-col justify-between gap-3">
+              <button type="button" onclick="SetupUI.selectTrack('relajada')" class="text-left cursor-pointer">
+                <div class="font-display font-bold text-base">3. Música relajada y ambiental</div>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">Armonías suaves para concentración profunda.</p>
+              </button>
+              <button type="button" onclick="AudioEngine.previewTrack('relajada')" class="card-surface py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+                <span>Escuchar muestra</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-alt rounded-2xl p-4 flex items-center gap-3">
+            <i data-lucide="volume-2" class="w-4 h-4 shrink-0"></i>
+            <label for="setup-volume" class="text-xs font-bold">Volumen:</label>
+            <input id="setup-volume" type="range" min="0" max="100" value="70" oninput="SetupUI.setVolume(this.value)" class="w-full cursor-pointer">
+            <span id="setup-volume-val" class="text-xs font-extrabold w-10 text-right">70%</span>
+          </div>
+        </div>
+
+        <!-- C. Número de jugadores -->
+        <div class="card-surface rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="users" class="w-5 h-5" style="color: var(--primary);"></i>
+              <h3 class="font-display text-xl font-bold">C. Jugadores (1 a 10)</h3>
+            </div>
+            <select id="setup-player-count" onchange="SetupUI.onPlayerCountChange(this.value)" class="card-alt px-4 py-2 rounded-xl font-bold text-sm cursor-pointer">
+              <option value="1">1 jugador</option>
+              <option value="2">2 jugadores</option>
+              <option value="3">3 jugadores</option>
+              <option value="4">4 jugadores</option>
+              <option value="5">5 jugadores</option>
+              <option value="6">6 jugadores</option>
+              <option value="7">7 jugadores</option>
+              <option value="8">8 jugadores</option>
+              <option value="9">9 jugadores</option>
+              <option value="10">10 jugadores</option>
+            </select>
+          </div>
+          <div id="setup-players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- D, E y Objetivo de puntuación -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- D. Modalidad -->
+          <div class="card-surface rounded-3xl p-6 space-y-3">
+            <div class="flex items-center gap-2 mb-1">
+              <i data-lucide="timer" class="w-5 h-5" style="color: var(--primary);"></i>
+              <h3 class="font-display text-lg font-bold">D. Modalidad</h3>
+            </div>
+            <label onclick="SetupUI.setMode('timed')" class="card-alt rounded-2xl p-3.5 flex items-start gap-3 cursor-pointer border-2" id="setup-mode-timed">
+              <input type="radio" name="verbMode" value="timed" class="mt-1 cursor-pointer">
+              <div>
+                <div class="font-display font-bold text-sm">Con tiempo (20s)</div>
+                <p class="text-xs" style="color: var(--text-muted);">Incluye bonificación de velocidad hasta +50 pts.</p>
+              </div>
+            </label>
+            <label onclick="SetupUI.setMode('untimed')" class="card-alt rounded-2xl p-3.5 flex items-start gap-3 cursor-pointer border-2" id="setup-mode-untimed">
+              <input type="radio" name="verbMode" value="untimed" class="mt-1 cursor-pointer">
+              <div>
+                <div class="font-display font-bold text-sm">Sin tiempo</div>
+                <p class="text-xs" style="color: var(--text-muted);">Responde sin límite de reloj.</p>
+              </div>
+            </label>
+          </div>
+
+          <!-- E. Preguntas por jugador -->
+          <div class="card-surface rounded-3xl p-6 space-y-3">
+            <div class="flex items-center gap-2 mb-1">
+              <i data-lucide="layers" class="w-5 h-5" style="color: var(--primary);"></i>
+              <h3 class="font-display text-lg font-bold">E. Preguntas / jugador</h3>
+            </div>
+            <label for="setup-qpp" class="block text-xs font-bold" style="color: var(--text-muted);">
+              Banco total: 35 preguntas sin repetir
+            </label>
+            <input id="setup-qpp" type="range" min="1" max="17" value="5" oninput="SetupUI.onQuestionsChange(this.value)" class="w-full cursor-pointer">
+            <div class="flex items-center justify-between font-display font-bold text-lg">
+              <span id="setup-qpp-label">5 por jugador</span>
+              <span id="setup-total-label" class="text-sm badge-accent px-3 py-1 rounded-full">Total: 10/35</span>
+            </div>
+            <div id="setup-q-warning" class="hidden text-xs font-semibold p-2.5 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30"></div>
+          </div>
+
+          <!-- Puntuación objetivo -->
+          <div class="card-surface rounded-3xl p-6 space-y-3">
+            <div class="flex items-center gap-2 mb-1">
+              <i data-lucide="target" class="w-5 h-5" style="color: var(--primary);"></i>
+              <h3 class="font-display text-lg font-bold">Meta de victoria</h3>
+            </div>
+            <label for="setup-goal" class="block text-xs font-bold" style="color: var(--text-muted);">
+              Puntuación objetivo (predeterminada: 500)
+            </label>
+            <input id="setup-goal" type="number" min="100" max="5000" step="50" value="500" onchange="SetupUI.setGoal(this.value)" class="card-alt w-full px-4 py-2.5 rounded-xl font-display font-bold text-lg">
+            <p class="text-xs" style="color: var(--text-muted);">
+              El primer jugador en alcanzarla gana; si nadie la logra, gana el mayor puntaje al finalizar.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex justify-end pb-8">
+          <button onclick="GameApp.startMatch()" class="btn-primary px-9 py-4 rounded-2xl font-display font-extrabold text-xl flex items-center gap-3 cursor-pointer shadow-xl">
+            <i data-lucide="flame" class="w-6 h-6"></i>
+            <span>¡COMENZAR PARTIDA!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. INTERFAZ PRINCIPAL DEL JUEGO                                       -->
+    <!-- ===================================================================== -->
+    <section id="screen-game" class="screen-anim hidden flex-1 px-3 sm:px-6 py-4 sm:py-6">
+      <div class="w-full max-w-6xl mx-auto space-y-4 sm:space-y-5">
+
+        <!-- A. Panel superior -->
+        <header class="card-surface rounded-3xl p-4 sm:px-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl btn-primary flex items-center justify-center font-display font-extrabold text-xl">V</div>
+              <div>
+                <h2 class="font-display text-lg sm:text-2xl font-extrabold leading-none">VERBÁLICO</h2>
+                <div class="text-xs font-bold mt-1" style="color: var(--text-muted);">
+                  Pregunta <span id="hud-q-current">1</span> de <span id="hud-q-total">10</span> · Meta: <span id="hud-goal">500</span> pts
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div id="hud-timer-box" class="hidden items-center gap-2 px-4 py-2 rounded-2xl font-display font-extrabold text-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+                <span id="hud-timer-val">20s</span>
+              </div>
+
+              <button onclick="GameApp.togglePause()" class="card-alt px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                <i id="hud-pause-icon" data-lucide="pause" class="w-4 h-4"></i>
+                <span id="hud-pause-label">Pausar</span>
+              </button>
+
+              <button onclick="AudioEngine.toggleMute()" class="card-alt px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                <i id="hud-audio-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Música</span>
+              </button>
+
+              <button onclick="GameApp.confirmQuit()" class="card-alt px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 text-red-500 cursor-pointer">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Salir</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra de progreso general -->
+          <div class="w-full h-3 rounded-full card-alt overflow-hidden">
+            <div id="hud-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+          </div>
+        </header>
+
+        <!-- B. Panel de jugadores -->
+        <section id="hud-players-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 py-1"></section>
+
+        <!-- C. Panel central: pregunta y opciones -->
+        <main id="game-question-card" class="card-surface rounded-3xl p-5 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="q-id-badge" class="px-3 py-1 rounded-full text-xs font-extrabold badge-accent">Pregunta #1</span>
+              <span id="q-cat-badge" class="px-3 py-1 rounded-full text-xs font-bold card-alt">Modo indicativo</span>
+            </div>
+            <span id="q-turn-indicator" class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--primary);">Turno activo</span>
+          </div>
+
+          <p id="q-prompt" class="font-display text-xl sm:text-2xl md:text-3xl font-bold leading-snug"></p>
+
+          <div id="q-options" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. PANTALLA DE VICTORIA                                               -->
+    <!-- ===================================================================== -->
+    <section id="screen-victory" class="screen-anim hidden flex-1 flex items-center justify-center px-4 py-8">
+      <div class="w-full max-w-4xl card-surface rounded-3xl p-6 sm:p-10 text-center space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase badge-accent">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span id="victory-sub">Partida finalizada</span>
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold">¡TENEMOS UN GANADOR!</h2>
+
+        <div id="victory-winners" class="flex flex-wrap items-center justify-center gap-6"></div>
+
+        <div class="card-alt rounded-2xl p-4 sm:p-6 text-left">
+          <h3 class="font-display text-lg font-bold mb-3">Tabla de posiciones</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b text-xs uppercase" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                  <th class="py-2 px-3 text-left">Pos.</th>
+                  <th class="py-2 px-3 text-left">Jugador</th>
+                  <th class="py-2 px-3 text-center">Respondidas</th>
+                  <th class="py-2 px-3 text-right">Puntos</th>
+                </tr>
+              </thead>
+              <tbody id="victory-table-body" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 pt-2">
+          <button onclick="GameApp.startMatch()" class="btn-primary px-8 py-4 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            <span>NUEVA PARTIDA</span>
+          </button>
+          <button onclick="GameApp.showScreen('home')" class="card-surface px-8 py-4 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span>VOLVER AL INICIO</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE RETROALIMENTACIÓN                                            -->
+    <!-- ===================================================================== -->
+    <div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
+      <div id="feedback-box" class="card-surface w-full max-w-2xl rounded-3xl p-6 sm:p-8 my-auto space-y-5 screen-anim">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span id="fb-tag" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase mb-2"></span>
+            <h3 id="fb-heading" class="font-display text-2xl sm:text-3xl font-extrabold"></h3>
+          </div>
+          <div id="fb-score-gain" class="px-4 py-2 rounded-2xl font-display font-extrabold text-lg shrink-0"></div>
+        </div>
+
+        <div class="space-y-3 text-sm sm:text-base">
+          <div id="fb-selected-wrap" class="hidden p-3.5 rounded-2xl bg-red-500/15 border border-red-500/35">
+            <div class="text-xs font-extrabold uppercase text-red-400 mb-0.5">Tu selección</div>
+            <div id="fb-selected-text" class="font-semibold"></div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35">
+            <div class="text-xs font-extrabold uppercase text-emerald-400 mb-0.5">Respuesta correcta</div>
+            <div id="fb-correct-text" class="font-bold"></div>
+          </div>
+
+          <div class="card-alt p-4 sm:p-5 rounded-2xl">
+            <div class="text-xs font-extrabold uppercase mb-1.5" style="color: var(--primary);">Justificación gramatical</div>
+            <p id="fb-justification" class="leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="GameApp.nextTurn()" class="btn-primary w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2 cursor-pointer">
+            <span>CONTINUAR</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Pausa -->
+    <div id="pause-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+      <div class="card-surface w-full max-w-md rounded-3xl p-7 text-center space-y-5 screen-anim">
+        <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center badge-accent">
+          <i data-lucide="pause-circle" class="w-8 h-8"></i>
+        </div>
+        <h3 class="font-display text-2xl sm:text-3xl font-extrabold">PARTIDA EN PAUSA</h3>
+        <p class="text-sm" style="color: var(--text-muted);">El temporizador está detenido. Puedes reanudar cuando estés listo.</p>
+        <button onclick="GameApp.resumeGame()" class="btn-primary w-full py-3.5 rounded-2xl font-display font-bold text-lg cursor-pointer">
+          REANUDAR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =======================================================================
+     * 1. BANCO OFICIAL DE 35 PREGUNTAS (PREGUNTAS VERBOS.DOCX)
+     * =======================================================================
+     */
+    const VERB_QUESTIONS = [
+      // Categoría 1. Modo indicativo (1 a 15)
+      {
+        id: 1,
+        categoria: "Modo indicativo",
+        enunciado: "Ayer por la tarde, los excursionistas _______ más de diez kilómetros por el sendero de la montaña.",
+        opciones: ["andaron", "anduvieron", "andaban", "han andado"],
+        correctaIndex: 1,
+        justificacion: "Andar es irregular en pretérito perfecto simple (anduve, anduvo, anduvieron). El marcador «ayer por la tarde» exige una acción puntual y concluida en el pasado."
+      },
+      {
+        id: 2,
+        categoria: "Modo indicativo",
+        enunciado: "Cuando llegamos a la estación de autobuses, el último transporte ya _______ hacía diez minutos.",
+        opciones: ["salió", "salía", "había salido", "ha salido"],
+        correctaIndex: 2,
+        justificacion: "El pretérito pluscuamperfecto (había salido) expresa una acción pasada anterior a otra acción también pasada (llegamos)."
+      },
+      {
+        id: 3,
+        categoria: "Modo indicativo",
+        enunciado: "Mientras Elena _______ el informe financiero, se fue la luz en todo el edificio.",
+        opciones: ["revisaba", "revisó", "ha revisado", "revisará"],
+        correctaIndex: 0,
+        justificacion: "El pretérito imperfecto (revisaba) describe una acción en desarrollo en el pasado que es interrumpida por un evento puntual (se fue)."
+      },
+      {
+        id: 4,
+        categoria: "Modo indicativo",
+        enunciado: "El comité evaluador _______ todas las exigencias técnicas que se habían planteado en la convocatoria.",
+        opciones: ["satisfació", "satisfizo", "satisface", "satisfaría"],
+        correctaIndex: 1,
+        justificacion: "Satisfacer sigue el modelo irregular de hacer, por lo que su tercera persona del singular en pretérito perfecto simple es satisfizo (no *satisfació)."
+      },
+      {
+        id: 5,
+        categoria: "Modo indicativo",
+        enunciado: "Para el próximo mes de diciembre, la constructora ya _______ la remodelación del puente.",
+        opciones: ["concluirá", "concluía", "habrá concluido", "había concluido"],
+        correctaIndex: 2,
+        justificacion: "El futuro compuesto (habrá concluido) señala una acción futura que ya estará terminada antes de un límite temporal posterior («para el próximo mes de diciembre»)."
+      },
+      {
+        id: 6,
+        categoria: "Modo indicativo",
+        enunciado: "Nadie _______ que la tormenta causaría tantos daños en la zona costera.",
+        opciones: ["preveyó", "previó", "previera", "preveía"],
+        correctaIndex: 1,
+        justificacion: "Prever se conjuga como ver (no como proveer), por lo que su pretérito perfecto simple es previó."
+      },
+      {
+        id: 7,
+        categoria: "Modo indicativo",
+        enunciado: "Marta nos aseguró el lunes que _______ el paquete antes del viernes.",
+        opciones: ["enviará", "envió", "enviaría", "envíe"],
+        correctaIndex: 2,
+        justificacion: "En estilo indirecto dependiente de un verbo en pasado (aseguró), el condicional simple (enviaría) expresa una acción posterior al momento de esa declaración."
+      },
+      {
+        id: 8,
+        categoria: "Modo indicativo",
+        enunciado: "A pesar de que intentamos acomodar todas las maletas, el equipaje adicional no _______ en la cajuela.",
+        opciones: ["cabió", "cupo", "cabía", "ha cabido"],
+        correctaIndex: 1,
+        justificacion: "Caber es irregular en pretérito perfecto simple y toma la raíz cup- (cupe, cupiste, cupo)."
+      },
+      {
+        id: 9,
+        categoria: "Modo indicativo",
+        enunciado: "De niño, mi abuelo siempre nos _______ historias fantásticas junto a la chimenea.",
+        opciones: ["contó", "contaba", "ha contado", "contaría"],
+        correctaIndex: 1,
+        justificacion: "El pretérito imperfecto (contaba) expresa acciones habituales o repetidas en el pasado, reforzadas aquí por «de niño» y «siempre»."
+      },
+      {
+        id: 10,
+        categoria: "Modo indicativo",
+        enunciado: "—¿Dónde está Sofía? —No estoy seguro, pero a esta hora ya _______ en su oficina.",
+        opciones: ["está", "estuvo", "estará", "esté"],
+        correctaIndex: 2,
+        justificacion: "El futuro simple de indicativo (estará) se emplea aquí con valor de conjetura o probabilidad referida al presente."
+      },
+      {
+        id: 11,
+        categoria: "Modo indicativo",
+        enunciado: "El año pasado _______ mi primer automóvil por la carretera costera sin ningún contratiempo.",
+        opciones: ["conducí", "conduje", "conducía", "he conducido"],
+        correctaIndex: 1,
+        justificacion: "Los verbos terminados en -ducir son irregulares en pretérito perfecto simple y adoptan la terminación -duje (conduje)."
+      },
+      {
+        id: 12,
+        categoria: "Modo indicativo",
+        enunciado: "Si hubieras aceptado aquella beca en el extranjero, hoy ya _______ dos idiomas adicionales.",
+        opciones: ["dominarás", "dominaste", "dominarías", "habrías dominado"],
+        correctaIndex: 2,
+        justificacion: "Es una condicional mixta: la condición es irreal en el pasado (hubieras aceptado), pero la consecuencia se sitúa en el presente (hoy), lo que exige condicional simple (dominarías)."
+      },
+      {
+        id: 13,
+        categoria: "Modo indicativo",
+        enunciado: "Si nos hubieran avisado del cierre de la avenida, nosotros _______ una ruta alterna desde el principio.",
+        opciones: ["tomaríamos", "tomamos", "habríamos tomado", "hemos tomado"],
+        correctaIndex: 2,
+        justificacion: "En condicionales irreales del pasado (con pluscuamperfecto de subjuntivo en la condición), la consecuencia pasada se expresa con condicional compuesto (habríamos tomado)."
+      },
+      {
+        id: 14,
+        categoria: "Modo indicativo",
+        enunciado: "A lo largo de esta semana, el laboratorio _______ tres muestras nuevas para confirmar el diagnóstico.",
+        opciones: ["analizaba", "ha analizado", "analizaría", "había analizado"],
+        correctaIndex: 1,
+        justificacion: "El pretérito perfecto compuesto (ha analizado) se usa para acciones realizadas dentro de un marco temporal todavía abierto o vigente («esta semana»)."
+      },
+      {
+        id: 15,
+        categoria: "Modo indicativo",
+        enunciado: "En 1492, Cristóbal Colón _______ a tierras americanas tras cruzar el océano Atlántico.",
+        opciones: ["llega", "llegaba", "llegaría", "llegue"],
+        correctaIndex: 0,
+        justificacion: "El presente de indicativo (llega) funciona aquí como presente histórico, presentando un hecho pasado puntual como actual para dar viveza a la narración."
+      },
+
+      // Categoría 2. Modo subjuntivo (16 a 28)
+      {
+        id: 16,
+        categoria: "Modo subjuntivo",
+        enunciado: "Es imprescindible que todos los candidatos _______ sus documentos originales antes del mediodía.",
+        opciones: ["presentan", "presenten", "presentarán", "presentaron"],
+        correctaIndex: 1,
+        justificacion: "Las expresiones impersonales de necesidad u obligación (es imprescindible que) rigen subjuntivo; al estar el verbo principal en presente, corresponde presente de subjuntivo (presenten)."
+      },
+      {
+        id: 17,
+        categoria: "Modo subjuntivo",
+        enunciado: "Cuando _______ a la cima del volcán, podrás observar todo el valle desde el mirador.",
+        opciones: ["llegas", "llegarás", "llegues", "llegaste"],
+        correctaIndex: 2,
+        justificacion: "Las oraciones temporales con cuando que aluden al futuro exigen presente de subjuntivo (llegues), nunca futuro de indicativo."
+      },
+      {
+        id: 18,
+        categoria: "Modo subjuntivo",
+        enunciado: "El director nos pidió ayer que _______ la propuesta antes de la reunión del jueves.",
+        opciones: ["revisemos", "revisáramos", "revisamos", "revisaremos"],
+        correctaIndex: 1,
+        justificacion: "Un verbo de petición en pasado (pidió) requiere concordancia con el pretérito imperfecto de subjuntivo (revisáramos o revisásemos)."
+      },
+      {
+        id: 19,
+        categoria: "Modo subjuntivo",
+        enunciado: "Dudo mucho que tantos libros _______ en esa estantería tan pequeña.",
+        opciones: ["caben", "caban", "quepan", "cupieron"],
+        correctaIndex: 2,
+        justificacion: "El verbo de duda (dudo que) exige subjuntivo. Caber forma su presente de subjuntivo de manera irregular con la raíz quep- (quepan)."
+      },
+      {
+        id: 20,
+        categoria: "Modo subjuntivo",
+        enunciado: "Me alegra muchísimo que ya _______ el examen de certificación con tan buena nota.",
+        opciones: ["has aprobado", "hayas aprobado", "aprobaste", "aprobaras"],
+        correctaIndex: 1,
+        justificacion: "Los verbos de sentimiento (me alegra que) rigen subjuntivo; al tratarse de una acción ya concluida ligada al presente, se emplea el pretérito perfecto compuesto de subjuntivo (hayas aprobado)."
+      },
+      {
+        id: 21,
+        categoria: "Modo subjuntivo",
+        enunciado: "Si _______ más tiempo libre esta temporada, me inscribiría en un taller de cerámica.",
+        opciones: ["tengo", "tendría", "tuviera", "tendré"],
+        correctaIndex: 2,
+        justificacion: "Las condicionales improbables o irreales de presente/futuro llevan pretérito imperfecto de subjuntivo (tuviera o tuviese) tras si, nunca condicional."
+      },
+      {
+        id: 22,
+        categoria: "Modo subjuntivo",
+        enunciado: "¡Ojalá _______ llegado antes de que cerraran las puertas del teatro!",
+        opciones: ["hemos", "hubiéramos", "habríamos", "hayamos"],
+        correctaIndex: 1,
+        justificacion: "Ojalá seguido de un deseo irrealizable referido al pasado se construye con pretérito pluscuamperfecto de subjuntivo (hubiéramos llegado)."
+      },
+      {
+        id: 23,
+        categoria: "Modo subjuntivo",
+        enunciado: "Buscamos un traductor que _______ perfectamente el japonés y el alemán para el nuevo proyecto.",
+        opciones: ["domina", "dominará", "domine", "dominó"],
+        correctaIndex: 2,
+        justificacion: "Las subordinadas de relativo con antecedente inespecífico o no identificado (un traductor cualquiera que cumpla el perfil) exigen subjuntivo (domine)."
+      },
+      {
+        id: 24,
+        categoria: "Modo subjuntivo",
+        enunciado: "Hablaba con tanta seguridad sobre la ópera como si _______ crítico musical toda su vida.",
+        opciones: ["fue", "ha sido", "hubiera sido", "sea"],
+        correctaIndex: 2,
+        justificacion: "La locución hipotética como si rige siempre imperfecto o pluscuamperfecto de subjuntivo; al referirse a una experiencia anterior acumulada, corresponde hubiera sido."
+      },
+      {
+        id: 25,
+        categoria: "Modo subjuntivo",
+        enunciado: "No creo que Laura _______ la respuesta correcta todavía, así que esperemos un momento.",
+        opciones: ["sabe", "sepa", "sabrá", "sabía"],
+        correctaIndex: 1,
+        justificacion: "Los verbos de opinión negados (no creo que) rigen subjuntivo. El presente de subjuntivo irregular de saber es sepa."
+      },
+      {
+        id: 26,
+        categoria: "Modo subjuntivo",
+        enunciado: "Te prestaré la cámara fotográfica con tal de que la _______ en perfecto estado el lunes.",
+        opciones: ["devuelves", "devolverás", "devuelvas", "devolviste"],
+        correctaIndex: 2,
+        justificacion: "La locución condicional con tal de que exige obligatoriamente modo subjuntivo (devuelvas)."
+      },
+      {
+        id: 27,
+        categoria: "Modo subjuntivo",
+        enunciado: "Aunque _______ muy fuerte mañana por la mañana, no cancelaremos la caminata ecológica.",
+        opciones: ["llueve", "lloverá", "llueva", "llovió"],
+        correctaIndex: 2,
+        justificacion: "En concesivas con aunque que plantean un hecho futuro o hipotético no comprobado, se usa presente de subjuntivo (llueva)."
+      },
+      {
+        id: 28,
+        categoria: "Modo subjuntivo",
+        enunciado: "Nos pidieron que no saliéramos del auditorio hasta que el jurado _______ el veredicto final.",
+        opciones: ["anuncia", "anunció", "anunciara", "anunciará"],
+        correctaIndex: 2,
+        justificacion: "Hasta que, cuando marca un límite posterior dentro de un relato en pasado (nos pidieron), requiere pretérito imperfecto de subjuntivo (anunciara)."
+      },
+
+      // Categoría 3. Modo imperativo (29 a 35)
+      {
+        id: 29,
+        categoria: "Modo imperativo",
+        enunciado: "_______ a la farmacia ahora mismo, por favor, antes de que cierren la ventanilla.",
+        opciones: ["Ve", "Ven", "Vas", "Vayas"],
+        correctaIndex: 0,
+        justificacion: "El imperativo afirmativo de tú del verbo ir es la forma irregular ve (ven corresponde al verbo venir)."
+      },
+      {
+        id: 30,
+        categoria: "Modo imperativo",
+        enunciado: "Por favor, Daniel, no _______ nada de la fiesta sorpresa hasta que llegue tu hermana.",
+        opciones: ["di", "dices", "digas", "dirás"],
+        correctaIndex: 2,
+        justificacion: "El imperativo negativo en español toma siempre las formas del presente de subjuntivo (no digas)."
+      },
+      {
+        id: 31,
+        categoria: "Modo imperativo",
+        enunciado: "Señor Morales, _______ los documentos en la mesa de recepción cuando termine su llamada.",
+        opciones: ["pon", "ponga", "pone", "pondrá"],
+        correctaIndex: 1,
+        justificacion: "Para el tratamiento formal (usted), el imperativo afirmativo adopta la tercera persona del singular del presente de subjuntivo (ponga)."
+      },
+      {
+        id: 32,
+        categoria: "Modo imperativo",
+        enunciado: "Chicos, _______ las mochilas debajo de sus asientos antes de que arranque el autobús.",
+        opciones: ["ponen", "pongan", "pondrán", "pusieron"],
+        correctaIndex: 1,
+        justificacion: "El imperativo afirmativo de ustedes coincide con la tercera persona del plural del presente de subjuntivo (pongan)."
+      },
+      {
+        id: 33,
+        categoria: "Modo imperativo",
+        enunciado: "Hijo, _______ la tarea antes de encender la consola de videojuegos.",
+        opciones: ["hace", "hagas", "haz", "harás"],
+        correctaIndex: 2,
+        justificacion: "Hacer presenta una forma irregular y apocopada en el imperativo afirmativo de tú: haz."
+      },
+      {
+        id: 34,
+        categoria: "Modo imperativo",
+        enunciado: "Por favor, _______ de tu asiento un momento para que puedan pasar los demás pasajeros.",
+        opciones: ["sal", "sale", "salgas", "saldrás"],
+        correctaIndex: 0,
+        justificacion: "El verbo salir forma el imperativo afirmativo de segunda persona del singular (tú) de manera irregular y apocopada: sal."
+      },
+      {
+        id: 35,
+        categoria: "Modo imperativo",
+        enunciado: "Niños, no _______ cerca de la alberca porque el piso está muy resbaloso.",
+        opciones: ["corren", "corran", "corrieron", "correrán"],
+        correctaIndex: 1,
+        justificacion: "Para formular una prohibición dirigida a ustedes (imperativo negativo), se utiliza la tercera persona del plural del presente de subjuntivo (no corran)."
+      }
+    ];
+
+    /**
+     * =======================================================================
+     * 2. CONFIGURACIÓN, AVATARES Y TEMAS
+     * =======================================================================
+     */
+    const AVATARS = ["🧠", "⚡", "🦉", "🎯", "🦊", "🐉", "🐺", "🦅", "🐙", "🤖"];
+    const COLORS = [
+      "#4f46e5", "#0ea5e9", "#ec4899", "#10b981", "#f59e0b",
+      "#8b5cf6", "#ef4444", "#06b6d4", "#84cc16", "#f97316"
+    ];
+
+    const config = {
+      theme: "light",
+      musicEnabled: true,
+      musicTrack: "dinamica",
+      volume: 70,
+      muted: false,
+      playerCount: 2,
+      players: Array.from({ length: 10 }, (_, i) => ({
+        name: `Jugador ${i + 1}`,
+        avatar: AVATARS[i],
+        color: COLORS[i]
+      })),
+      mode: "timed",
+      timeLimit: 20,
+      questionsPerPlayer: 5,
+      goalScore: 500
+    };
+
+    const ThemeManager = (() => {
+      function apply(theme) {
+        config.theme = theme === "dark" ? "dark" : "light";
+        document.body.setAttribute("data-theme", config.theme);
+        const icon = document.getElementById("home-theme-icon");
+        const label = document.getElementById("home-theme-label");
+        if (icon) icon.setAttribute("data-lucide", config.theme === "dark" ? "sun" : "moon");
+        if (label) label.textContent = config.theme === "dark" ? "Tema claro" : "Tema oscuro";
+        SetupUI.syncThemeButtons();
+        if (window.lucide) lucide.createIcons();
+      }
+      function toggle() {
+        apply(config.theme === "dark" ? "light" : "dark");
+      }
+      return { apply, toggle };
+    })();
+
+    /**
+     * =======================================================================
+     * 3. MOTOR MIDI CON TONE.JS Y @TONEJS/MIDI
+     * =======================================================================
+     */
+    const AudioEngine = (() => {
+      let ready = false;
+      let polySynth = null;
+      let sfxSynth = null;
+      let loopTimer = null;
+      let activeLoop = false;
+      let currentKey = "dinamica";
+
+      function buildMidi(key) {
+        const MidiCtor = (window.Midi && window.Midi.Midi) || window.Midi;
+        if (!MidiCtor) return null;
+        const midi = new MidiCtor();
+        const track = midi.addTrack();
+
+        if (key === "dinamica") {
+          midi.header.setTempo(124);
+          const seq = [
+            ["C4", 0.0, 0.25], ["E4", 0.28, 0.25], ["G4", 0.56, 0.25], ["A4", 0.84, 0.25],
+            ["G4", 1.15, 0.35], ["F4", 1.55, 0.25], ["A4", 1.85, 0.25], ["C5", 2.15, 0.45],
+            ["B4", 2.65, 0.25], ["G4", 2.95, 0.25], ["E4", 3.25, 0.25], ["D4", 3.55, 0.55]
+          ];
+          seq.forEach(([n, t, d]) => track.addNote({ name: n, time: t, duration: d, velocity: 0.6 }));
+          return { midi, duration: 4.2 };
+        }
+
+        if (key === "electronica") {
+          midi.header.setTempo(138);
+          const seq = [
+            ["A3", 0.0, 0.18], ["A4", 0.22, 0.18], ["C5", 0.44, 0.18], ["E5", 0.66, 0.25],
+            ["G4", 1.0, 0.18], ["G5", 1.22, 0.18], ["B4", 1.44, 0.18], ["D5", 1.66, 0.25],
+            ["F4", 2.0, 0.18], ["F5", 2.22, 0.18], ["A4", 2.44, 0.18], ["C5", 2.66, 0.25],
+            ["E4", 3.0, 0.18], ["E5", 3.22, 0.18], ["G#4", 3.44, 0.18], ["B4", 3.66, 0.35]
+          ];
+          seq.forEach(([n, t, d]) => track.addNote({ name: n, time: t, duration: d, velocity: 0.66 }));
+          return { midi, duration: 4.1 };
+        }
+
+        // Relajada y ambiental
+        midi.header.setTempo(74);
+        const seq = [
+          ["D4", 0.0, 1.1], ["F#4", 0.7, 1.1], ["A4", 1.4, 1.1], ["C#5", 2.1, 1.1],
+          ["B3", 3.2, 1.1], ["D4", 3.9, 1.1], ["F#4", 4.6, 1.1], ["A4", 5.3, 1.2]
+        ];
+        seq.forEach(([n, t, d]) => track.addNote({ name: n, time: t, duration: d, velocity: 0.42 }));
+        return { midi, duration: 6.6 };
+      }
+
+      async function initAudio() {
+        if (typeof Tone === "undefined") return false;
+        if (!ready) {
+          polySynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.02, decay: 0.18, sustain: 0.3, release: 0.5 }
+          }).toDestination();
+          sfxSynth = new Tone.Synth({
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.1, release: 0.2 }
+          }).toDestination();
+          ready = true;
+        }
+        if (Tone.context.state !== "running") {
+          await Tone.start();
+        }
+        applyGain();
+        return true;
+      }
+
+      function applyGain() {
+        if (!ready || typeof Tone === "undefined") return;
+        const silent = !config.musicEnabled || config.muted || config.volume <= 0;
+        Tone.Destination.mute = silent;
+        if (!silent) {
+          const db = -24 + (config.volume / 100) * 24;
+          Tone.Destination.volume.rampTo(db, 0.08);
+        }
+      }
+
+      function triggerMidi(key) {
+        if (!ready || !polySynth) return 4;
+        if (!config.musicEnabled || config.muted) return 4;
+        const data = buildMidi(key);
+        if (data && data.midi.tracks.length > 0) {
+          const now = Tone.now() + 0.05;
+          data.midi.tracks[0].notes.forEach(note => {
+            polySynth.triggerAttackRelease(note.name, Math.max(0.1, note.duration), now + note.time, note.velocity);
+          });
+          return data.duration;
+        }
+        return 4;
+      }
+
+      async function startLoop(key = config.musicTrack) {
+        currentKey = key;
+        if (!config.musicEnabled) return;
+        const ok = await initAudio();
+        if (!ok) return;
+        stopLoop();
+        activeLoop = true;
+        const dur = triggerMidi(currentKey);
+        loopTimer = setInterval(() => {
+          if (!activeLoop || !config.musicEnabled) return;
+          triggerMidi(config.musicTrack);
+        }, Math.max(2200, dur * 1000));
+        updateLabels();
+      }
+
+      function stopLoop() {
+        activeLoop = false;
+        if (loopTimer !== null) {
+          clearInterval(loopTimer);
+          loopTimer = null;
+        }
+        updateLabels();
+      }
+
+      async function previewTrack(key) {
+        config.musicTrack = key;
+        SetupUI.syncTrackCards();
+        if (!config.musicEnabled) {
+          Swal.fire({ icon: "info", title: "Música desactivada", text: "Activa la música para escuchar la muestra MIDI." });
+          return;
+        }
+        const ok = await initAudio();
+        if (!ok) return;
+        const wasRunning = activeLoop;
+        stopLoop();
+        activeLoop = true;
+        const dur = triggerMidi(key);
+        setTimeout(() => {
+          if (wasRunning) {
+            startLoop(config.musicTrack);
+          } else {
+            activeLoop = false;
+          }
+        }, Math.min(3500, dur * 1000));
+      }
+
+      async function toggleMute() {
+        config.muted = !config.muted;
+        await initAudio();
+        applyGain();
+        updateLabels();
+      }
+
+      function setVolume(val) {
+        config.volume = Math.max(0, Math.min(100, Number(val) || 0));
+        if (config.volume > 0) config.muted = false;
+        applyGain();
+        updateLabels();
+      }
+
+      async function playCorrect() {
+        if (!config.musicEnabled || config.muted) return;
+        const ok = await initAudio();
+        if (!ok || !sfxSynth) return;
+        const t = Tone.now();
+        sfxSynth.triggerAttackRelease("C5", "0.12", t, 0.7);
+        sfxSynth.triggerAttackRelease("E5", "0.12", t + 0.1, 0.75);
+        sfxSynth.triggerAttackRelease("G5", "0.25", t + 0.2, 0.85);
+      }
+
+      async function playWrong() {
+        if (!config.musicEnabled || config.muted) return;
+        const ok = await initAudio();
+        if (!ok || !sfxSynth) return;
+        const t = Tone.now();
+        sfxSynth.triggerAttackRelease("D4", "0.18", t, 0.55);
+        sfxSynth.triggerAttackRelease("A3", "0.26", t + 0.15, 0.5);
+      }
+
+      function updateLabels() {
+        const silent = !config.musicEnabled || config.muted;
+        const text = silent ? "Música: Silenciada" : `Música: ${config.volume}%`;
+        const hLabel = document.getElementById("home-audio-label");
+        if (hLabel) hLabel.textContent = text;
+        ["home-audio-icon", "hud-audio-icon"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.setAttribute("data-lucide", silent ? "volume-x" : "volume-2");
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      return { startLoop, stopLoop, previewTrack, toggleMute, setVolume, playCorrect, playWrong, updateLabels };
+    })();
+
+    /**
+     * =======================================================================
+     * 4. UI DE CONFIGURACIÓN
+     * =======================================================================
+     */
+    const SetupUI = (() => {
+      function render() {
+        syncThemeButtons();
+        syncTrackCards();
+        const chk = document.getElementById("setup-music-enabled");
+        if (chk) chk.checked = config.musicEnabled;
+        const vol = document.getElementById("setup-volume");
+        const volVal = document.getElementById("setup-volume-val");
+        if (vol) vol.value = config.volume;
+        if (volVal) volVal.textContent = `${config.volume}%`;
+
+        const countSel = document.getElementById("setup-player-count");
+        if (countSel) countSel.value = String(config.playerCount);
+
+        renderPlayers();
+        syncMode();
+        syncQuestionsSlider();
+
+        const goalInput = document.getElementById("setup-goal");
+        if (goalInput) goalInput.value = String(config.goalScore);
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function setTheme(theme) {
+        ThemeManager.apply(theme);
+      }
+
+      function syncThemeButtons() {
+        const l = document.getElementById("setup-theme-light");
+        const d = document.getElementById("setup-theme-dark");
+        if (l) l.style.borderColor = config.theme === "light" ? "var(--primary)" : "var(--border-subtle)";
+        if (d) d.style.borderColor = config.theme === "dark" ? "var(--accent)" : "var(--border-subtle)";
+      }
+
+      function toggleMusic(enabled) {
+        config.musicEnabled = !!enabled;
+        if (!config.musicEnabled) AudioEngine.stopLoop();
+        AudioEngine.updateLabels();
+      }
+
+      function selectTrack(key) {
+        config.musicTrack = key;
+        syncTrackCards();
+        if (GameApp.isMatchActive()) {
+          AudioEngine.startLoop(key);
+        }
+      }
+
+      function syncTrackCards() {
+        ["dinamica", "electronica", "relajada"].forEach(k => {
+          const card = document.getElementById(`track-card-${k}`);
+          if (!card) return;
+          card.style.borderColor = config.musicTrack === k ? "var(--primary)" : "var(--border-subtle)";
+        });
+      }
+
+      function setVolume(val) {
+        AudioEngine.setVolume(val);
+        const volVal = document.getElementById("setup-volume-val");
+        if (volVal) volVal.textContent = `${config.volume}%`;
+      }
+
+      function onPlayerCountChange(val) {
+        config.playerCount = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
+        renderPlayers();
+        syncQuestionsSlider();
+      }
+
+      function renderPlayers() {
+        const grid = document.getElementById("setup-players-grid");
+        if (!grid) return;
+        let html = "";
+        for (let i = 0; i < config.playerCount; i++) {
+          const p = config.players[i];
+          html += `
+            <div class="card-alt rounded-2xl p-3.5 flex items-center gap-3 border-l-4" style="border-left-color: ${p.color};">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background: ${p.color}22;">${p.avatar}</div>
+              <input type="text" maxlength="20" value="${escapeHtml(p.name)}"
+                oninput="config.players[${i}].name = this.value"
+                class="card-surface w-full px-3 py-1.5 rounded-lg font-bold text-sm" />
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+
+      function setMode(mode) {
+        config.mode = mode === "untimed" ? "untimed" : "timed";
+        syncMode();
+      }
+
+      function syncMode() {
+        document.querySelectorAll('input[name="verbMode"]').forEach(r => {
+          r.checked = r.value === config.mode;
+        });
+        const tCard = document.getElementById("setup-mode-timed");
+        const uCard = document.getElementById("setup-mode-untimed");
+        if (tCard) tCard.style.borderColor = config.mode === "timed" ? "var(--primary)" : "var(--border-subtle)";
+        if (uCard) uCard.style.borderColor = config.mode === "untimed" ? "var(--primary)" : "var(--border-subtle)";
+      }
+
+      function syncQuestionsSlider() {
+        const maxPerPlayer = Math.max(1, Math.floor(VERB_QUESTIONS.length / config.playerCount));
+        const slider = document.getElementById("setup-qpp");
+        const warn = document.getElementById("setup-q-warning");
+        if (slider) {
+          slider.max = String(maxPerPlayer);
+          if (config.questionsPerPlayer > maxPerPlayer) {
+            config.questionsPerPlayer = maxPerPlayer;
+            if (warn) {
+              warn.classList.remove("hidden");
+              warn.textContent = `Ajustado automáticamente a ${maxPerPlayer} por jugador para no superar las 35 preguntas.`;
+            }
+          } else if (warn) {
+            warn.classList.add("hidden");
+          }
+          slider.value = String(config.questionsPerPlayer);
+        }
+        onQuestionsChange(config.questionsPerPlayer);
+      }
+
+      function onQuestionsChange(val) {
+        const maxPerPlayer = Math.max(1, Math.floor(VERB_QUESTIONS.length / config.playerCount));
+        config.questionsPerPlayer = Math.max(1, Math.min(maxPerPlayer, parseInt(val, 10) || 1));
+        const total = config.questionsPerPlayer * config.playerCount;
+        const qppLabel = document.getElementById("setup-qpp-label");
+        const totalLabel = document.getElementById("setup-total-label");
+        if (qppLabel) qppLabel.textContent = `${config.questionsPerPlayer} por jugador`;
+        if (totalLabel) totalLabel.textContent = `Total: ${total}/35`;
+      }
+
+      function setGoal(val) {
+        const num = parseInt(val, 10);
+        config.goalScore = Number.isFinite(num) && num >= 100 ? num : 500;
+      }
+
+      return {
+        render, setTheme, syncThemeButtons, toggleMusic, selectTrack, syncTrackCards,
+        setVolume, onPlayerCountChange, setMode, syncQuestionsSlider, onQuestionsChange, setGoal
+      };
+    })();
+
+    /**
+     * =======================================================================
+     * 5. CONTROLADOR DEL JUEGO
+     * =======================================================================
+     */
+    const GameApp = (() => {
+      let match = null;
+      let timerId = null;
+      let timeRemaining = 20;
+      let locked = false;
+      let paused = false;
+
+      function init() {
+        renderBackground();
+        ThemeManager.apply(config.theme);
+        AudioEngine.updateLabels();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderBackground() {
+        const bg = document.getElementById("verb-bg");
+        if (!bg) return;
+        const words = [
+          "INDICATIVO", "SUBJUNTIVO", "IMPERATIVO", "PRETÉRITO", "FUTURO",
+          "CONDICIONAL", "PRESENTE", "CONCORDANCIA", "ASPECTO", "MODO"
+        ];
+        let html = "";
+        for (let i = 0; i < 18; i++) {
+          const w = words[i % words.length];
+          const top = ((i * 17) % 90) + 3;
+          const left = ((i * 27 + 5) % 90) + 3;
+          const size = 20 + (i % 3) * 12;
+          const rot = ((i % 5) - 2) * 8;
+          html += `<span class="verb-float" style="top:${top}%; left:${left}%; font-size:${size}px; --rot:${rot}deg; animation-delay:${(i % 6) * -2}s;">${w}</span>`;
+        }
+        bg.innerHTML = html;
+      }
+
+      function showScreen(name) {
+        ["home", "setup", "game", "victory"].forEach(s => {
+          const el = document.getElementById(`screen-${s}`);
+          if (!el) return;
+          if (s === name) {
+            el.classList.remove("hidden");
+            el.classList.remove("screen-anim");
+            void el.offsetWidth;
+            el.classList.add("screen-anim");
+          } else {
+            el.classList.add("hidden");
+          }
+        });
+        if (name === "setup") SetupUI.render();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openSetup() {
+        showScreen("setup");
+      }
+
+      function showCreditsModal() {
+        Swal.fire({
+          title: "CRÉDITOS",
+          html: `
+            <div class="space-y-2 py-2">
+              <p class="font-display text-2xl font-extrabold">Karla Loranca, 2026</p>
+              <p class="text-sm">VERBÁLICO — El desafío de los modos y tiempos verbales</p>
+            </div>
+          `,
+          confirmButtonText: "Regresar a la pantalla inicial"
+        });
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function startMatch() {
+        const totalQuestions = Math.min(VERB_QUESTIONS.length, config.questionsPerPlayer * config.playerCount);
+        const picked = shuffle(VERB_QUESTIONS).slice(0, totalQuestions).map(q => {
+          // Aleatorizar opciones conservando el índice correcto
+          const pairs = q.opciones.map((txt, idx) => ({ txt, isCorrect: idx === q.correctaIndex }));
+          const shuffledPairs = shuffle(pairs);
+          return {
+            id: q.id,
+            categoria: q.categoria,
+            enunciado: q.enunciado,
+            opciones: shuffledPairs.map(p => p.txt),
+            correctaIndex: shuffledPairs.findIndex(p => p.isCorrect),
+            justificacion: q.justificacion
+          };
+        });
+
+        const players = [];
+        for (let i = 0; i < config.playerCount; i++) {
+          const base = config.players[i];
+          players.push({
+            id: i,
+            name: (base.name || "").trim() || `Jugador ${i + 1}`,
+            avatar: base.avatar,
+            color: base.color,
+            score: 0,
+            answered: 0,
+            quota: config.questionsPerPlayer
+          });
+        }
+
+        match = {
+          players,
+          deck: picked,
+          qIndex: 0,
+          turnPointer: 0,
+          goalScore: config.goalScore,
+          mode: config.mode,
+          timeLimit: config.timeLimit
+        };
+
+        paused = false;
+        locked = false;
+        showScreen("game");
+        AudioEngine.startLoop(config.musicTrack);
+        renderQuestion();
+      }
+
+      function isMatchActive() {
+        return !!match && !document.getElementById("screen-game").classList.contains("hidden");
+      }
+
+      function getNextEligiblePlayer() {
+        const n = match.players.length;
+        for (let offset = 0; offset < n; offset++) {
+          const idx = (match.turnPointer + offset) % n;
+          if (match.players[idx].answered < match.players[idx].quota) {
+            match.turnPointer = idx;
+            return match.players[idx];
+          }
+        }
+        return match.players[match.turnPointer % n];
+      }
+
+      function renderQuestion() {
+        stopTimer();
+        locked = false;
+
+        if (!match || match.qIndex >= match.deck.length) {
+          endMatch("Preguntas completadas");
+          return;
+        }
+
+        const activePlayer = getNextEligiblePlayer();
+        const q = match.deck[match.qIndex];
+
+        document.getElementById("hud-q-current").textContent = String(match.qIndex + 1);
+        document.getElementById("hud-q-total").textContent = String(match.deck.length);
+        document.getElementById("hud-goal").textContent = String(match.goalScore);
+
+        const pct = Math.round((match.qIndex / match.deck.length) * 100);
+        document.getElementById("hud-progress-bar").style.width = `${pct}%`;
+
+        renderPlayersHUD(activePlayer.id);
+
+        document.getElementById("q-id-badge").textContent = `Pregunta #${q.id}`;
+        document.getElementById("q-cat-badge").textContent = q.categoria;
+        document.getElementById("q-turn-indicator").textContent = `Turno de ${activePlayer.name}`;
+        document.getElementById("q-prompt").textContent = q.enunciado;
+
+        const letters = ["A", "B", "C", "D"];
+        const optGrid = document.getElementById("q-options");
+        optGrid.innerHTML = q.opciones.map((txt, idx) => `
+          <button type="button" id="verb-opt-${idx}" onclick="GameApp.submitAnswer(${idx})"
+            class="option-card rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3.5 cursor-pointer min-h-[68px]">
+            <span class="w-10 h-10 rounded-xl font-display font-extrabold text-lg flex items-center justify-center shrink-0 badge-accent">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm sm:text-base font-semibold flex-1">${escapeHtml(txt)}</span>
+          </button>
+        `).join("");
+
+        const timerBox = document.getElementById("hud-timer-box");
+        if (match.mode === "timed") {
+          timerBox.classList.remove("hidden");
+          timerBox.classList.add("flex");
+          startTimer(match.timeLimit);
+        } else {
+          timerBox.classList.add("hidden");
+          timerBox.classList.remove("flex");
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderPlayersHUD(activeId) {
+        const grid = document.getElementById("hud-players-grid");
+        grid.innerHTML = match.players.map(p => {
+          const isActive = p.id === activeId;
+          return `
+            <div class="card-surface rounded-2xl p-3.5 relative ${isActive ? "player-turn-active" : "opacity-85"}" style="border-top: 4px solid ${p.color};">
+              ${isActive ? `<span class="absolute -top-2.5 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase text-white" style="background:${p.color};">Turno</span>` : ""}
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${p.avatar}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="font-display font-bold text-sm truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">${p.answered}/${p.quota} preg.</div>
+                </div>
+                <div class="font-display font-extrabold text-xl" style="color:${p.color};">${p.score}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function startTimer(sec) {
+        stopTimer();
+        timeRemaining = sec;
+        updateTimerHUD();
+        timerId = setInterval(() => {
+          if (paused || locked) return;
+          timeRemaining -= 1;
+          updateTimerHUD();
+          if (timeRemaining <= 0) {
+            stopTimer();
+            submitTimeout();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function updateTimerHUD() {
+        const el = document.getElementById("hud-timer-val");
+        const box = document.getElementById("hud-timer-box");
+        if (el) el.textContent = `${Math.max(0, timeRemaining)}s`;
+        if (box) {
+          if (timeRemaining <= 5) {
+            box.className = "flex items-center gap-2 px-4 py-2 rounded-2xl font-display font-extrabold text-lg bg-red-500 text-white animate-pulse";
+          } else {
+            box.className = "flex items-center gap-2 px-4 py-2 rounded-2xl font-display font-extrabold text-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30";
+          }
+        }
+      }
+
+      function disableOptions() {
+        document.querySelectorAll("#q-options .option-card").forEach(btn => {
+          btn.disabled = true;
+          btn.classList.add("cursor-default");
+        });
+      }
+
+      function submitAnswer(selectedIdx) {
+        if (locked || paused || !match) return;
+        locked = true;
+        stopTimer();
+        disableOptions();
+
+        const player = match.players[match.turnPointer];
+        const q = match.deck[match.qIndex];
+        const isCorrect = selectedIdx === q.correctaIndex;
+
+        const chosenBtn = document.getElementById(`verb-opt-${selectedIdx}`);
+        const correctBtn = document.getElementById(`verb-opt-${q.correctaIndex}`);
+        if (chosenBtn) chosenBtn.classList.add("is-selected");
+
+        let gained = 0;
+        let speedBonus = 0;
+
+        if (isCorrect) {
+          if (correctBtn) correctBtn.classList.add("is-correct");
+          if (match.mode === "timed") {
+            speedBonus = Math.round((Math.max(0, timeRemaining) / match.timeLimit) * 50);
+          }
+          gained = 100 + speedBonus;
+          player.score += gained;
+          AudioEngine.playCorrect();
+          if (typeof confetti === "function") {
+            confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 } });
+          }
+        } else {
+          if (chosenBtn) chosenBtn.classList.add("is-wrong");
+          if (correctBtn) correctBtn.classList.add("is-correct");
+          const card = document.getElementById("game-question-card");
+          if (card) {
+            card.classList.remove("shake-gentle");
+            void card.offsetWidth;
+            card.classList.add("shake-gentle");
+          }
+          AudioEngine.playWrong();
+        }
+
+        player.answered += 1;
+        renderPlayersHUD(player.id);
+        openFeedback(isCorrect, false, selectedIdx, q, gained, speedBonus);
+      }
+
+      function submitTimeout() {
+        if (locked || paused || !match) return;
+        locked = true;
+        disableOptions();
+
+        const player = match.players[match.turnPointer];
+        const q = match.deck[match.qIndex];
+        const correctBtn = document.getElementById(`verb-opt-${q.correctaIndex}`);
+        if (correctBtn) correctBtn.classList.add("is-correct");
+
+        player.answered += 1;
+        AudioEngine.playWrong();
+        renderPlayersHUD(player.id);
+        openFeedback(false, true, null, q, 0, 0);
+      }
+
+      function openFeedback(isCorrect, isTimeout, selectedIdx, q, gained, bonus) {
+        const modal = document.getElementById("feedback-modal");
+        const tag = document.getElementById("fb-tag");
+        const heading = document.getElementById("fb-heading");
+        const gainBadge = document.getElementById("fb-score-gain");
+        const selWrap = document.getElementById("fb-selected-wrap");
+        const selText = document.getElementById("fb-selected-text");
+        const corrText = document.getElementById("fb-correct-text");
+        const justText = document.getElementById("fb-justification");
+        const letters = ["A", "B", "C", "D"];
+
+        if (isCorrect) {
+          tag.textContent = "ACIERTO";
+          tag.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase mb-2 bg-emerald-500/20 text-emerald-400";
+          heading.textContent = "¡Excelente! Respuesta correcta";
+          gainBadge.textContent = bonus > 0 ? `+${gained} pts (+${bonus} vel.)` : `+${gained} pts`;
+          gainBadge.className = "px-4 py-2 rounded-2xl font-display font-extrabold text-base shrink-0 bg-emerald-500/20 text-emerald-400";
+          selWrap.classList.add("hidden");
+        } else {
+          tag.textContent = isTimeout ? "TIEMPO AGOTADO" : "INCORRECTA";
+          tag.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase mb-2 bg-red-500/20 text-red-400";
+          heading.textContent = isTimeout ? "¡Tiempo agotado!" : "¡Ups! Esa no es la respuesta correcta";
+          gainBadge.textContent = "0 pts";
+          gainBadge.className = "px-4 py-2 rounded-2xl font-display font-extrabold text-base shrink-0 bg-red-500/20 text-red-400";
+          if (!isTimeout && selectedIdx !== null) {
+            selWrap.classList.remove("hidden");
+            selText.textContent = `${letters[selectedIdx]}) ${q.opciones[selectedIdx]}`;
+          } else {
+            selWrap.classList.add("hidden");
+          }
+        }
+
+        corrText.textContent = `${letters[q.correctaIndex]}) ${q.opciones[q.correctaIndex]}`;
+        justText.textContent = q.justificacion;
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function nextTurn() {
+        const modal = document.getElementById("feedback-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+
+        if (!match) return;
+
+        // Verificar si algún jugador alcanzó o superó la puntuación objetivo
+        const reachedGoal = match.players.some(p => p.score >= match.goalScore);
+        if (reachedGoal) {
+          endMatch(`¡Objetivo de ${match.goalScore} pts alcanzado!`);
+          return;
+        }
+
+        match.qIndex += 1;
+        match.turnPointer = (match.turnPointer + 1) % match.players.length;
+
+        if (match.qIndex >= match.deck.length) {
+          endMatch("Todas las preguntas respondidas");
+          return;
+        }
+
+        renderQuestion();
+      }
+
+      function endMatch(reason) {
+        stopTimer();
+        AudioEngine.stopLoop();
+        showScreen("victory");
+
+        const ranked = match.players.slice().sort((a, b) => b.score - a.score || a.id - b.id);
+        const topScore = ranked[0].score;
+        const winners = ranked.filter(p => p.score === topScore);
+
+        document.getElementById("victory-sub").textContent = reason;
+        document.getElementById("victory-winners").innerHTML = winners.map(w => `
+          <div class="card-alt rounded-3xl px-7 py-5 border-2 flex flex-col items-center gap-2 min-w-[200px]" style="border-color:${w.color};">
+            <div class="text-6xl leading-none">${w.avatar}</div>
+            <div class="font-display text-2xl font-extrabold">${escapeHtml(w.name)}</div>
+            <div class="px-4 py-1 rounded-full font-display font-extrabold text-white" style="background:${w.color};">${w.score} pts</div>
+          </div>
+        `).join("");
+
+        document.getElementById("victory-table-body").innerHTML = ranked.map((p, idx) => `
+          <tr>
+            <td class="py-2.5 px-3 font-bold">#${idx + 1}</td>
+            <td class="py-2.5 px-3 font-semibold">${p.avatar} ${escapeHtml(p.name)}</td>
+            <td class="py-2.5 px-3 text-center">${p.answered}</td>
+            <td class="py-2.5 px-3 text-right font-display font-extrabold" style="color:${p.color};">${p.score} pts</td>
+          </tr>
+        `).join("");
+
+        if (typeof confetti === "function") {
+          confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function togglePause() {
+        if (paused) {
+          resumeGame();
+        } else {
+          paused = true;
+          document.getElementById("pause-modal").classList.remove("hidden");
+          document.getElementById("pause-modal").classList.add("flex");
+          AudioEngine.stopLoop();
+        }
+      }
+
+      function resumeGame() {
+        paused = false;
+        document.getElementById("pause-modal").classList.add("hidden");
+        document.getElementById("pause-modal").classList.remove("flex");
+        AudioEngine.startLoop(config.musicTrack);
+      }
+
+      function confirmQuit() {
+        Swal.fire({
+          icon: "warning",
+          title: "¿Salir de la partida?",
+          text: "Se perderá el progreso de la partida actual.",
+          showCancelButton: true,
+          confirmButtonText: "Sí, salir",
+          cancelButtonText: "Continuar"
+        }).then(res => {
+          if (res.isConfirmed) {
+            stopTimer();
+            AudioEngine.stopLoop();
+            paused = false;
+            match = null;
+            showScreen("home");
+          }
+        });
+      }
+
+      return {
+        init, showScreen, openSetup, showCreditsModal, startMatch, isMatchActive,
+        submitAnswer, nextTurn, togglePause, resumeGame, confirmQuit
+      };
+    })();
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      GameApp.init();
+    });
+  </script>
+</body>
+</html>
